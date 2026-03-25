@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idea Tracker API Documentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            blue: '#00f3ff',
+                            dark: '#00b8ff'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom neon glow effects for headings and accents */
+        .neon-text {
+            color: theme('colors.neon.blue');
+            text-shadow: 0 0 5px theme('colors.neon.blue'), 0 0 10px theme('colors.neon.blue');
+        }
+        .neon-border {
+            border-color: theme('colors.neon.blue');
+            box-shadow: 0 0 5px theme('colors.neon.blue');
+        }
+        .code-block {
+            background-color: #0f172a; /* slate-950 */
+            border-left: 4px solid theme('colors.neon.blue');
+        }
+        pre {
+            overflow-x: auto;
+        }
+        /* Scrollbar styling for a premium feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: theme('colors.neon.dark');
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-300 font-sans antialiased m-0 p-0 flex min-h-screen">
+
+    <!-- Sidebar Navigation -->
+    <nav class="w-64 bg-slate-800 border-r border-slate-700 fixed h-full flex flex-col p-4 z-10 transition-transform md:translate-x-0 -translate-x-full">
+        <div class="mb-8 mt-4">
+            <h1 class="text-2xl font-bold text-white neon-text">IdeaTracker API</h1>
+            <p class="text-sm text-slate-400 mt-2">v1.0.0 Documentation</p>
+        </div>
+        <ul class="space-y-2 flex-grow overflow-y-auto">
+            <li><a href="#introduction" class="block py-2 px-4 rounded hover:bg-slate-700 hover:text-neon-blue transition duration-200">Introduction</a></li>
+            <li><a href="#authentication" class="block py-2 px-4 rounded hover:bg-slate-700 hover:text-neon-blue transition duration-200">Authentication</a></li>
+            <li class="pt-6 pb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider pl-4">Endpoints</li>
+            <li><a href="#get-ideas" class="block py-2 px-4 rounded hover:bg-slate-700 hover:text-neon-blue transition duration-200">GET /ideas</a></li>
+            <li><a href="#post-ideas" class="block py-2 px-4 rounded hover:bg-slate-700 hover:text-neon-blue transition duration-200">POST /ideas</a></li>
+        </ul>
+        <div class="mt-auto pt-4 border-t border-slate-700 text-xs text-slate-500 text-center">
+            &copy; 2026 IdeaTracker Team
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-64 p-8 max-w-5xl w-full">
+        
+        <!-- Header for mobile -->
+        <header class="md:hidden flex items-center justify-between mb-8 pb-4 border-b border-slate-700">
+            <h1 class="text-xl font-bold text-white neon-text">IdeaTracker API</h1>
+            <a href="#introduction" class="text-sm text-slate-400 hover:text-neon-blue">Docs</a>
+        </header>
+
+        <!-- Introduction -->
+        <section id="introduction" class="mb-16 pt-8 md:pt-4">
+            <h2 class="text-3xl font-bold text-white mb-6 border-b border-slate-700 pb-3"><span class="neon-text">#</span> Introduction</h2>
+            <p class="mb-4 text-lg leading-relaxed">
+                Welcome to the official documentation for the <strong>Idea Tracker API</strong>. This API enables developers to programmatically interact with the Idea Tracker platform, allowing you to capture, share, and track your team's innovative concepts.
+            </p>
+            <p class="text-lg leading-relaxed">
+                The API is designed around RESTful principles, utilizing standard HTTP verbs and returning responses in clean JSON format. Based on the frontend implementations (<code>index.html</code>, <code>app.js</code>, and <code>style.css</code>), the core functionality focuses on managing idea submissions and retrieving the idea board gallery state.
+            </p>
+        </section>
+
+        <!-- Authentication -->
+        <section id="authentication" class="mb-16 pt-8">
+            <h2 class="text-3xl font-bold text-white mb-6 border-b border-slate-700 pb-3"><span class="neon-text">#</span> Authentication</h2>
+            <p class="mb-4 text-lg leading-relaxed">
+                Currently, the Idea Tracker frontend operates purely on the client side for rapid team-wide ideation. For backend integrations, API interacts using a standard Bearer Token mechanism via the <code>Authorization</code> header.
+            </p>
+            <div class="p-4 code-block rounded-md text-sm text-slate-200 font-mono mb-4 bg-slate-950 shadow-inner">
+                Authorization: Bearer &lt;YOUR_API_TOKEN&gt;
+            </div>
+            <p class="text-sm text-slate-400 italic">Note: In the provided local instance (vanilla JS), no authentication is enforced and all actions are simulated dynamically in the DOM without actual persistence.</p>
+        </section>
+
+        <!-- Endpoints -->
+        <section class="mb-12 pt-8">
+            <h2 class="text-3xl font-bold text-white mb-6 border-b border-slate-700 pb-3"><span class="neon-text">#</span> API Endpoints</h2>
+            <p class="mb-8 text-lg text-slate-400">The following endpoints reflect the data operations implied by the interactive gallery and form UI of the Idea Tracker.</p>
+
+            <!-- GET /ideas -->
+            <article id="get-ideas" class="mb-12 bg-slate-800 rounded-xl shadow-lg shadow-black/50 border border-slate-700 overflow-hidden hover:border-slate-600 transition-colors">
+                <div class="bg-slate-900 px-6 py-5 border-b border-slate-700 flex items-center">
+                    <span class="bg-blue-600/20 text-blue-400 border border-blue-500/50 font-bold py-1 px-3 rounded mr-4 text-sm tracking-wide">GET</span>
+                    <h3 class="text-xl font-mono text-neon-blue tracking-tight">/api/ideas</h3>
+                </div>
+                <div class="p-6 md:p-8">
+                    <p class="mb-6 text-slate-300 text-lg">Retrieves the list of all submitted ideas for the idea board gallery. The items are typically ordered descending by their submission date, exactly as prepended in the frontend gallery view.</p>
+                    
+                    <h4 class="font-bold text-white mb-3 text-lg">Example Response (200 OK)</h4>
+                    <pre class="code-block p-5 rounded-lg text-sm text-green-400 font-mono shadow-inner"><code>{
+  "status": "success",
+  "data": {
+    "count": 2,
+    "ideas": [
+      {
+        "id": "1",
+        "title": "Implement AI Chatbot",
+        "description": "Create a virtual assistant to handle common customer support questions, freeing up our team.",
+        "createdAt": "2026-03-25T13:00:00Z"
+      },
+      {
+        "id": "2",
+        "title": "Dark Mode Toggle",
+        "description": "Add a user preference setting to toggle between light and dark themes efficiently.",
+        "createdAt": "2026-03-25T13:15:00Z"
+      }
+    ]
+  }
+}</code></pre>
+                </div>
+            </article>
+
+            <!-- POST /ideas -->
+            <article id="post-ideas" class="mb-12 bg-slate-800 rounded-xl shadow-lg shadow-black/50 border border-slate-700 overflow-hidden hover:border-slate-600 transition-colors">
+                <div class="bg-slate-900 px-6 py-5 border-b border-slate-700 flex items-center">
+                    <span class="bg-emerald-600/20 text-emerald-400 border border-emerald-500/50 font-bold py-1 px-3 rounded mr-4 text-sm tracking-wide">POST</span>
+                    <h3 class="text-xl font-mono text-neon-blue tracking-tight">/api/ideas</h3>
+                </div>
+                <div class="p-6 md:p-8">
+                    <p class="mb-6 text-slate-300 text-lg">Submits a new idea to the board. The API validates the constraints defined by the frontend form: the <code>title</code> must be provided (up to 50 characters) and the <code>description</code> is required (up to 500 characters).</p>
+                    
+                    <h4 class="font-bold text-white mb-3 text-lg">Request Body (JSON)</h4>
+                    <pre class="code-block p-5 rounded-lg text-sm text-sky-300 font-mono shadow-inner mb-8"><code>{
+  "title": "New Platform Feature",
+  "description": "We should introduce a real-time analytics dashboard to track engagement metrics."
+}</code></pre>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="font-bold text-white mb-3 text-lg">Success Response (201 Created)</h4>
+                            <pre class="code-block p-5 rounded-lg text-sm text-green-400 font-mono shadow-inner h-full"><code>{
+  "status": "success",
+  "message": "Idea successfully submitted and added to the gallery.",
+  "data": {
+    "idea": {
+      "id": "3",
+      "title": "New Platform Feature",
+      "description": "We should introduce a real-time analytics dashboard to track engagement metrics.",
+      "createdAt": "2026-03-25T13:22:00Z"
+    }
+  }
+}</code></pre>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white mb-3 text-lg">Error Response (400 Bad Request)</h4>
+                            <pre class="code-block p-5 rounded-lg text-sm text-red-400 font-mono shadow-inner h-full"><code>{
+  "status": "error",
+  "errors": {
+    "title": "Title must be 50 characters or less.",
+    "description": "Description is required."
+  }
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+    </main>
+
+</body>
+</html>
